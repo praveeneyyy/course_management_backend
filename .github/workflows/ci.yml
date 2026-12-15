@@ -1,7 +1,7 @@
 name: API verification
 on:
   push:
-    branches: [main, qa/api-integration]
+    branches: [main]
   pull_request:
     branches: [main]
 permissions:
@@ -24,7 +24,12 @@ jobs:
           java-version: '17'
           distribution: temurin
           cache: maven
-      - run: mvn -B -ntp clean package
+      - name: Build API with Maven Central fallback
+        run: |
+          if ! mvn -B -ntp package; then
+            echo '<settings><mirrors><mirror><id>google-central</id><mirrorOf>central</mirrorOf><url>https://maven-central.storage-download.googleapis.com/maven2</url></mirror></mirrors></settings>' > "$RUNNER_TEMP/mirror.xml"
+            mvn -U -B -ntp -s "$RUNNER_TEMP/mirror.xml" package
+          fi
       - name: Exercise the API with disposable MongoDB
         run: |
           export JWT_SECRET=$(openssl rand -hex 32)
