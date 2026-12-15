@@ -37,18 +37,25 @@ public class AuthController {
         if (name == null || email == null || password == null || roleStr == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "Name, email, password, and role are required."));
         }
+        if (name.isBlank() || name.trim().length() > 100 || email.length() > 254
+                || !email.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Enter a name and valid email address."));
+        }
+        if (password.isBlank() || password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Use a nonblank password up to 72 bytes."));
+        }
         if (password.length() < 6) {
             return ResponseEntity.badRequest().body(Map.of("error", "Password must be at least 6 characters."));
         }
 
         Role role;
         try {
-            role = Role.valueOf(roleStr.toUpperCase());
+            role = Role.valueOf(roleStr.toUpperCase(java.util.Locale.ROOT));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("error", "Role must be STUDENT or INSTRUCTOR."));
         }
 
-        String normalizedEmail = email.trim().toLowerCase();
+        String normalizedEmail = email.trim().toLowerCase(java.util.Locale.ROOT);
         if (userRepository.existsByEmail(normalizedEmail)) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Email is already registered."));
         }
@@ -72,7 +79,7 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("error", "Email and password are required."));
         }
 
-        var userOpt = userRepository.findByEmail(email.trim().toLowerCase());
+        var userOpt = userRepository.findByEmail(email.trim().toLowerCase(java.util.Locale.ROOT));
         if (userOpt.isEmpty() || !passwordEncoder.matches(password, userOpt.get().getPasswordHash())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid email or password."));
         }
