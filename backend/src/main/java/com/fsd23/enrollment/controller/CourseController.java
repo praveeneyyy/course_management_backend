@@ -85,24 +85,6 @@ public class CourseController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("course", course));
     }
 
-    @PatchMapping("/{id}")
-    public ResponseEntity<?> reviseDescription(@PathVariable String id, @RequestBody Map<String, String> body, Authentication auth) {
-        // Coordinate writes with course removal on the single Render instance.
-        synchronized (courseRepository) {
-            Course course = courseRepository.findById(id).orElse(null);
-            if (course == null) return ResponseEntity.status(404).body(Map.of("error", "Course not found."));
-            if (!course.getInstructorId().equals(auth.getName())) {
-                return ResponseEntity.status(403).body(Map.of("error", "Access denied."));
-            }
-            String description = body.get("description");
-            if (description == null || description.isBlank() || description.length() > 2000) {
-                return ResponseEntity.badRequest().body(Map.of("error", "Enter a description up to 2,000 characters."));
-            }
-            course.setDescription(description.trim());
-            return ResponseEntity.ok(Map.of("course", courseRepository.save(course)));
-        }
-    }
-
     @GetMapping("/{id}/enrollments")
     public ResponseEntity<?> getCourseEnrollments(@PathVariable String id, Authentication auth) {
         var courseOpt = courseRepository.findById(id);
