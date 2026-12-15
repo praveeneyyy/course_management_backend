@@ -40,7 +40,7 @@ public class EnrollmentController {
         Course course = courseOpt.get();
 
         // Critical Business Rule: Enrollment must not be allowed after the course start date.
-        if (Instant.now().isAfter(course.getStartDate())) {
+        if (!Instant.now().isBefore(course.getStartDate())) {
             return ResponseEntity.badRequest().body(Map.of("error", "Enrollment rejected: Course start date has already passed."));
         }
 
@@ -59,6 +59,9 @@ public class EnrollmentController {
         enrollment.setInstructorName(course.getInstructorName());
         enrollment.setCourseStartDate(course.getStartDate());
 
+        if (!Instant.now().isBefore(course.getStartDate())) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Enrollment has closed."));
+        }
         enrollment = enrollmentRepository.save(enrollment);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("enrollment", enrollment));
     }
@@ -85,7 +88,7 @@ public class EnrollmentController {
         if (courseOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Course not found."));
         }
-        if (Instant.now().isAfter(courseOpt.get().getStartDate())) {
+        if (!Instant.now().isBefore(courseOpt.get().getStartDate())) {
             return ResponseEntity.badRequest().body(Map.of("error", "Cannot unenroll after the course start date."));
         }
         var enrollmentOpt = enrollmentRepository.findByStudentIdAndCourseId(auth.getName(), courseId);
