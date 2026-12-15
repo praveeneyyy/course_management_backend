@@ -1,0 +1,9 @@
+target/
+.jdk/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+*.iml
+.DS_Store

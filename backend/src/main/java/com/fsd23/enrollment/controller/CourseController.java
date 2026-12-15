@@ -1,0 +1,124 @@
+package com.fsd23.enrollment.controller;
+
+import com.fsd23.enrollment.model.Course;
+import com.fsd23.enrollment.repository.CourseRepository;
+import com.fsd23.enrollment.repository.EnrollmentRepository;
+import io.jsonwebtoken.Claims;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/courses")
+public class CourseController {
+
+    private final CourseRepository courseRepository;
+    private final EnrollmentRepository enrollmentRepository;
+
+    public CourseController(CourseRepository courseRepository, EnrollmentRepository enrollmentRepository) {
+        this.courseRepository = courseRepository;
+        this.enrollmentRepository = enrollmentRepository;
+    }
+
+    @GetMapping
+    public ResponseEntity<?> getAllCourses() {
+        List<Map<String, Object>> courses = courseRepository.findAllByOrderByStartDateAsc().stream()
+                .map(c -> Map.<String, Object>of(
+                        "id", c.getId(),
+                        "title", c.getTitle(),
+                        "description", c.getDescription(),
+                        "startDate", c.getStartDate().toString(),
+                        "instructorId", c.getInstructorId(),
+                        "instructorName", c.getInstructorName(),
+                        "enrolledCount", enrollmentRepository.countByCourseId(c.getId())
+                ))
+                .toList();
+        return ResponseEntity.ok(Map.of("courses", courses));
+    }
+
+    @GetMapping("/instructor")
+    public ResponseEntity<?> getInstructorCourses(Authentication auth) {
+        String instructorId = auth.getName();
+        List<Map<String, Object>> courses = courseRepository.findByInstructorIdOrderByCreatedAtDesc(instructorId).stream()
+                .map(c -> Map.<String, Object>of(
+                        "id", c.getId(),
+                        "title", c.getTitle(),
+                        "description", c.getDescription(),
+                        "startDate", c.getStartDate().toString(),
+                        "instructorId", c.getInstructorId(),
+                        "enrolledCount", enrollmentRepository.countByCourseId(c.getId())
+                ))
+                .toList();
+        return ResponseEntity.ok(Map.of("courses", courses));
+    }
+
+    @PostMapping
+    public ResponseEntity<?> createCourse(@RequestBody Map<String, String> body, Authentication auth) {
+        String title = body.get("title");
+        String description = body.get("description");
+        String startDateStr = body.get("startDate");
+
+        if (title == null || description == null || startDateStr == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Title, description, and startDate are required."));
+        }
+
+        Instant startDate;
+        try {
+            startDate = Instant.parse(startDateStr);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Invalid startDate format. Provide an ISO-8601 date."));
+        }
+
+        Claims claims = (Claims) auth.getCredentials();
+        String instructorId = auth.getName();
+        String instructorName = claims.get("name", String.class);
+
+        Course course = new Course(title.trim(), description.trim(), startDate, instructorId, instructorName);
+        course = courseRepository.save(course);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("course", course));
+    }
+
+    @GetMapping("/{id}/enrollments")
+    public ResponseEntity<?> getCourseEnrollments(@PathVariable String id, Authentication auth) {
+        var courseOpt = courseRepository.findById(id);
+        if (courseOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Course not found."));
+        }
+        Course course = courseOpt.get();
+        if (!course.getInstructorId().equals(auth.getName())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied. You can only view enrollments for your own courses."));
+        }
+
+        var students = enrollmentRepository.findByCourseIdOrderByEnrolledAtDesc(id).stream()
+                .map(e -> Map.of(
+                        "enrollmentId", e.getId(),
+                        "studentId", e.getStudentId(),
+                        "name", e.getStudentName(),
+                        "email", e.getStudentEmail(),
+                        "status", e.getStatus(),
+                        "enrolledAt", e.getEnrolledAt().toString()
+                ))
+                .toList();
+
+        return ResponseEntity.ok(Map.of("courseId", course.getId(), "courseTitle", course.getTitle(), "students", students));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteCourse(@PathVariable String id, Authentication auth) {
+        var courseOpt = courseRepository.findById(id);
+        if (courseOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Course not found."));
+        }
+        if (!courseOpt.get().getInstructorId().equals(auth.getName())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied."));
+        }
+        courseRepository.deleteById(id);
+        return ResponseEntity.ok(Map.of("message", "Course deleted successfully."));
+    }
+}

@@ -1,2 +1,47 @@
-# course_management_backend
-Spring Boot and MongoDB API for the Course Enrollment Management System
+# Course Enrollment API
+
+[Frontend](https://github.com/praveeneyyy/course_management_system) · [Health check](https://course-management-system-gils.onrender.com/api/health)
+
+
+- **Backend:** Java 17, Spring Boot 3.4.1, Spring Security (JWT), Spring Data MongoDB
+- **Database:** MongoDB (`users`, `courses`, `enrollments` collections)
+
+## User Roles & Permissions
+| Capability | `STUDENT` | `INSTRUCTOR` |
+| :--- | :---: | :---: |
+| Register & Log In | ✅ | ✅ |
+| View Available Courses | ✅ | ✅ |
+| Enroll in Courses (before `startDate`) | ✅ | ❌ |
+| View Own Enrollment Status | ✅ | ❌ |
+| Create & Delete Courses (with `startDate`) | ❌ | ✅ |
+| View Enrolled Students per Course | ❌ | ✅ |
+
+**Critical Business Rule:** Enrollment is strictly rejected (`400 Bad Request`) if `Instant.now().isAfter(course.getStartDate())`.
+
+## API Endpoints
+- `POST /api/auth/register` — Register `STUDENT` or `INSTRUCTOR`
+- `POST /api/auth/login` — Authenticate and receive JWT
+- `GET /api/auth/me` — Get authenticated user
+- `GET /api/courses` — List all courses (JWT required)
+- `GET /api/courses/instructor` — List instructor's courses (`INSTRUCTOR`)
+- `POST /api/courses` — Create course with `startDate` (`INSTRUCTOR`)
+- `GET /api/courses/:id/enrollments` — View enrolled students (`INSTRUCTOR`)
+- `DELETE /api/courses/:id` — Delete course (`INSTRUCTOR`)
+- `POST /api/enrollments` — Enroll in course (`STUDENT`)
+- `GET /api/enrollments/my` — View student's enrollments (`STUDENT`)
+- `DELETE /api/enrollments/:courseId` — Unenroll before `startDate` (`STUDENT`)
+
+## Run locally
+
+Use Java 17, Maven and MongoDB. Export MONGODB_URI, JWT_SECRET (at least 32 random bytes) and CORS_ORIGIN in your shell. See backend/.env.example for the variable names. Keep credentials out of Git.
+
+```sh
+cd backend
+mvn spring-boot:run
+```
+
+Check http://localhost:8080/api/health. Import the collection and environment from qa into Postman for local testing.
+
+## Render
+
+Use main with root directory `backend`, build command `bash render-build.sh` and start command `.jdk/bin/java -Xmx256m -XX:ActiveProcessorCount=2 -jar target/course-enrollment-backend-1.0.0.jar`. Set the production database, JWT secret and frontend origin in Render.
