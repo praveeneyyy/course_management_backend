@@ -63,7 +63,8 @@ public class CourseController {
         String description = body.get("description");
         String startDateStr = body.get("startDate");
 
-        if (title == null || description == null || startDateStr == null) {
+        if (title == null || title.isBlank() || title.length() > 120 ||
+                description == null || description.isBlank() || description.length() > 2000 || startDateStr == null) {
             return ResponseEntity.badRequest().body(Map.of("error", "Title, description, and startDate are required."));
         }
 
@@ -82,6 +83,24 @@ public class CourseController {
         course = courseRepository.save(course);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("course", course));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<?> reviseDescription(@PathVariable String id, @RequestBody Map<String, String> body, Authentication auth) {
+        // Coordinate writes with course removal on the single Render instance.
+        synchronized (courseRepository) {
+            Course course = courseRepository.findById(id).orElse(null);
+            if (course == null) return ResponseEntity.status(404).body(Map.of("error", "Course not found."));
+            if (!course.getInstructorId().equals(auth.getName())) {
+                return ResponseEntity.status(403).body(Map.of("error", "Access denied."));
+            }
+            String description = body.get("description");
+            if (description == null || description.isBlank() || description.length() > 2000) {
+                return ResponseEntity.badRequest().body(Map.of("error", "Enter a description up to 2,000 characters."));
+            }
+            course.setDescription(description.trim());
+            return ResponseEntity.ok(Map.of("course", courseRepository.save(course)));
+        }
     }
 
     @GetMapping("/{id}/enrollments")
@@ -111,14 +130,20 @@ public class CourseController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteCourse(@PathVariable String id, Authentication auth) {
-        var courseOpt = courseRepository.findById(id);
-        if (courseOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Course not found."));
+        // Coordinate writes with course removal on the single Render instance.
+        synchronized (courseRepository) {
+            var courseOpt = courseRepository.findById(id);
+            if (courseOpt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Course not found."));
+            }
+            if (!courseOpt.get().getInstructorId().equals(auth.getName())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied."));
+            }
+            if (enrollmentRepository.countByCourseId(id) > 0) {
+                return ResponseEntity.status(409).body(Map.of("error", "Courses with enrollments cannot be deleted."));
+            }
+            courseRepository.deleteById(id);
+            return ResponseEntity.ok(Map.of("message", "Course deleted successfully."));
         }
-        if (!courseOpt.get().getInstructorId().equals(auth.getName())) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Access denied."));
-        }
-        courseRepository.deleteById(id);
-        return ResponseEntity.ok(Map.of("message", "Course deleted successfully."));
     }
 }

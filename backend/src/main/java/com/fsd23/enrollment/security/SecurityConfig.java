@@ -49,6 +49,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/health", "/api/auth/register", "/api/auth/login").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/courses").hasRole("INSTRUCTOR")
                 .requestMatchers(HttpMethod.GET, "/api/courses/instructor", "/api/courses/*/enrollments").hasRole("INSTRUCTOR")
+                .requestMatchers(HttpMethod.PATCH, "/api/courses/*").hasRole("INSTRUCTOR")
                 .requestMatchers(HttpMethod.DELETE, "/api/courses/*").hasRole("INSTRUCTOR")
                 .requestMatchers("/api/enrollments/**").hasRole("STUDENT")
                 .anyRequest().authenticated()
