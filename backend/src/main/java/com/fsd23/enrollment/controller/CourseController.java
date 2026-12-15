@@ -25,8 +25,14 @@ public class CourseController {
         this.enrollmentRepository = enrollmentRepository;
     }
 
+    private Map<String, Long> counts() {
+        return enrollmentRepository.totalsByCourse().stream().collect(java.util.stream.Collectors.toMap(
+                EnrollmentRepository.Total::id, EnrollmentRepository.Total::total));
+    }
+
     @GetMapping
     public ResponseEntity<?> getAllCourses() {
+        var totals = counts();
         List<Map<String, Object>> courses = courseRepository.findAllByOrderByStartDateAsc().stream()
                 .map(c -> Map.<String, Object>of(
                         "id", c.getId(),
@@ -35,7 +41,8 @@ public class CourseController {
                         "startDate", c.getStartDate().toString(),
                         "instructorId", c.getInstructorId(),
                         "instructorName", c.getInstructorName(),
-                        "enrolledCount", enrollmentRepository.countByCourseId(c.getId())
+                        "subject", c.getInstructorId().startsWith("catalog:") ? c.getInstructorName() : "General",
+                        "enrolledCount", totals.getOrDefault(c.getId(), 0L)
                 ))
                 .toList();
         return ResponseEntity.ok(Map.of("courses", courses));
@@ -44,6 +51,7 @@ public class CourseController {
     @GetMapping("/instructor")
     public ResponseEntity<?> getInstructorCourses(Authentication auth) {
         String instructorId = auth.getName();
+        var totals = counts();
         List<Map<String, Object>> courses = courseRepository.findByInstructorIdOrderByCreatedAtDesc(instructorId).stream()
                 .map(c -> Map.<String, Object>of(
                         "id", c.getId(),
@@ -51,7 +59,7 @@ public class CourseController {
                         "description", c.getDescription(),
                         "startDate", c.getStartDate().toString(),
                         "instructorId", c.getInstructorId(),
-                        "enrolledCount", enrollmentRepository.countByCourseId(c.getId())
+                        "enrolledCount", totals.getOrDefault(c.getId(), 0L)
                 ))
                 .toList();
         return ResponseEntity.ok(Map.of("courses", courses));

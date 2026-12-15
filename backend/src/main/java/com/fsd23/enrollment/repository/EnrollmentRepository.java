@@ -10,5 +10,12 @@ public interface EnrollmentRepository extends MongoRepository<Enrollment, String
     Optional<Enrollment> findByStudentIdAndCourseId(String studentId, String courseId);
     List<Enrollment> findByStudentIdOrderByEnrolledAtDesc(String studentId);
     List<Enrollment> findByCourseIdOrderByEnrolledAtDesc(String courseId);
+    record Total(String id, long total) {}
+
+    @org.springframework.data.mongodb.repository.Aggregation(pipeline = {
+        "{ '$group': { '_id': '$courseId', 'total': { '$sum': 1 } } }"
+    })
+    List<Total> totalsByCourse();
+
     long countByCourseId(String courseId);
 }
