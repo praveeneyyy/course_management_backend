@@ -2,7 +2,7 @@
 
 [**Open the Vercel app**](https://coursemanagementsystem-opal.vercel.app) · [**Render API**](https://course-management-system-gils.onrender.com) · [Health](https://course-management-system-gils.onrender.com/api/health)
 
-[Frontend](https://github.com/praveeneyyy/course_management_system) · [Health check](https://course-management-system-gils.onrender.com/api/health)
+Students manage enrollment and instructors manage their own courses and rosters. [Frontend source](https://github.com/praveeneyyy/course_management_system)
 
 
 - **Backend:** Java 17, Spring Boot 3.4.1, Spring Security (JWT), Spring Data MongoDB
@@ -18,7 +18,7 @@
 | Create & Delete Courses (with `startDate`) | ❌ | ✅ |
 | View Enrolled Students per Course | ❌ | ✅ |
 
-**Critical Business Rule:** Enrollment is strictly rejected (`400 Bad Request`) if `Instant.now().isAfter(course.getStartDate())`.
+**Deadline** — HTTP 400 at or after the start instant.
 
 ## API Endpoints
 - `POST /api/auth/register` — Register `STUDENT` or `INSTRUCTOR`
