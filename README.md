@@ -1,6 +1,8 @@
 # Course Enrollment API
 
-[Frontend](https://github.com/praveeneyyy/course_management_system) · [Health check](https://course-management-system-gils.onrender.com/api/health)
+[**Open the Vercel app**](https://coursemanagementsystem-opal.vercel.app) · [**Render API**](https://course-management-system-gils.onrender.com) · [Health](https://course-management-system-gils.onrender.com/api/health)
+
+Students manage enrollment and instructors manage their own courses and rosters. [Frontend source](https://github.com/praveeneyyy/course_management_system)
 
 
 - **Backend:** Java 17, Spring Boot 3.4.1, Spring Security (JWT), Spring Data MongoDB
@@ -16,7 +18,7 @@
 | Create & Delete Courses (with `startDate`) | ❌ | ✅ |
 | View Enrolled Students per Course | ❌ | ✅ |
 
-**Critical Business Rule:** Enrollment is strictly rejected (`400 Bad Request`) if `Instant.now().isAfter(course.getStartDate())`.
+**Deadline** — HTTP 400 at or after the start instant.
 
 ## API Endpoints
 - `POST /api/auth/register` — Register `STUDENT` or `INSTRUCTOR`
@@ -33,7 +35,7 @@
 
 ## Run locally
 
-Use Java 17, Maven and MongoDB. Export MONGODB_URI, JWT_SECRET (at least 32 random bytes) and CORS_ORIGIN in your shell. See backend/.env.example for the variable names. Keep credentials out of Git.
+Use Java 17, Maven and MongoDB. Set JWT_SECRET before startup (for example, `export JWT_SECRET=$(openssl rand -hex 32)`). Export MONGODB_URI, JWT_SECRET (at least 32 random bytes) and CORS_ORIGIN in your shell. See backend/.env.example for the variable names. Keep credentials out of Git.
 
 ```sh
 cd backend
@@ -45,3 +47,7 @@ Check http://localhost:8080/api/health. Import the collection and environment fr
 ## Render
 
 Use main with root directory `backend`, build command `bash render-build.sh` and start command `.jdk/bin/java -Xmx256m -XX:ActiveProcessorCount=2 -jar target/course-enrollment-backend-1.0.0.jar`. Set the production database, JWT secret and frontend origin in Render.
+
+## Course updates
+
+`PATCH /api/courses/{id}` accepts `{"description":"Updated details"}` from the owning instructor. Courses with enrollments cannot be removed. Enrollment and withdrawal close at the UTC start instant. The in-process lock assumes a single API instance.
