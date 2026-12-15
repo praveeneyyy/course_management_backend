@@ -55,3 +55,7 @@ Use main with root directory `backend`, build command `bash render-build.sh` and
 ## Spring 2027 catalog
 
 The first startup imports 29 course documents from backend/src/main/resources/catalog-2027.json. Stable CW27 identifiers and a catalog_imports marker allow safe restarts. Set CATALOG_IMPORT_ENABLED=false before startup to skip the import. The API reads MongoDB for both instructor-created and imported courses. Imported courses belong to subject teams, not individual login accounts. They start every two days at 10:00 IST from January 18 to March 15, 2027. Deadlines are fixed.
+
+## Study cards
+
+`GET /api/courses/{id}/flashcard` requires a signed-in user. The 29 catalog questions and answers are inserted into `course_flashcards` by course ID. Existing answers survive restarts. A course without an authored card uses its title and current description as a review prompt.
