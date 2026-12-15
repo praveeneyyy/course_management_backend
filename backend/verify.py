@@ -32,7 +32,26 @@ def account(name, role):
     assert call('/auth/me', 200, token)['user']['role'] == role
     return token
 
-call('/health', 200)
+from pathlib import Path
+
+log = Path('server.log')
+if log.exists():
+    startup = log.read_text()
+    assert 'Using generated security password' not in startup
+    assert 'inMemoryUserDetailsManager' not in startup
+
+for url in [base[:-4] + '/', base, base + '/', base + '/health']:
+    with urlopen(url, timeout=15) as response:
+        assert response.status == 200 and json.load(response)['status'] == 'ok'
+
+assert call('/health', 200, 'invalid')['status'] == 'ok'
+assert call('/courses', 401, 'invalid')['error']
+with urlopen(Request(base + '/courses', method='OPTIONS', headers={
+    'Origin': 'http://localhost:5173',
+    'Access-Control-Request-Method': 'GET',
+    'Access-Control-Request-Headers': 'Authorization',
+}), timeout=15) as response:
+    assert response.headers['Access-Control-Allow-Origin'] == 'http://localhost:5173'
 call('/courses', 401)
 call('/auth/me', 401, 'invalid')
 call('/auth/register', 400, data=dict(name=' ', email='bad', password='abcdef', role='STUDENT'))
