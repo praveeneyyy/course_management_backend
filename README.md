@@ -2,7 +2,7 @@
 
 [**Open the Vercel app**](https://coursemanagementsystem-opal.vercel.app) · [**Render API**](https://course-management-system-gils.onrender.com) · [Health](https://course-management-system-gils.onrender.com/api/health)
 
-Students manage enrollment and instructors manage their own courses and rosters. [Frontend source](https://github.com/praveeneyyy/course_management_system)
+Students manage enrollment and instructors manage their own courses and rosters. Public registration creates STUDENT accounts only; instructors must be provisioned by an authenticated ADMIN. [Frontend source](https://github.com/praveeneyyy/course_management_system)
 
 
 - **Backend:** Java 17, Spring Boot 3.4.1, Spring Security (JWT), Spring Data MongoDB
@@ -20,6 +20,8 @@ Students manage enrollment and instructors manage their own courses and rosters.
 | View Enrolled Students per Course | ❌ | ✅ |
 
 **Deadline** — HTTP 400 at or after the start instant.
+
+**Admin provisioning:** `POST /api/auth/instructors` requires an ADMIN token; the public register route does not grant elevated roles.
 
 ## API Endpoints
 - `POST /api/auth/register` — Create a student account
