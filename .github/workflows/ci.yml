@@ -1,14 +1,19 @@
-name: CI
-
+name: API verification
 on:
   push:
-    branches: [main]
+    branches: [main, qa/api-integration]
   pull_request:
     branches: [main]
-
+permissions:
+  contents: read
 jobs:
-  backend:
+  api:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      mongo:
+        image: mongo:7
+        ports: ['27017:27017']
     defaults:
       run:
         working-directory: backend
@@ -19,4 +24,13 @@ jobs:
           java-version: '17'
           distribution: temurin
           cache: maven
-      - run: mvn -B compile
+      - run: mvn -B -ntp clean package
+      - name: Exercise the API with disposable MongoDB
+        run: |
+          export JWT_SECRET=$(openssl rand -hex 32)
+          export MONGODB_URI=mongodb://localhost:27017/course_ci
+          java -jar target/*.jar > server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://localhost:8080/api/health || { tail -50 server.log; exit 1; }
+          python3 verify.py

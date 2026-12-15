@@ -1,0 +1,71 @@
+"""Run against a disposable local database only."""
+import json
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+from concurrent.futures import ThreadPoolExecutor
+from uuid import uuid4
+
+base = 'http://127.0.0.1:8080/api'
+run = uuid4().hex
+
+def call(path, status, token='', data=None, method=None):
+    headers = {'Content-Type': 'application/json'}
+    if token:
+        headers['Authorization'] = 'Bearer ' + token
+    body = None if data is None else json.dumps(data).encode()
+    try:
+        response = urlopen(Request(base + path, body, headers, method=method), timeout=15)
+    except HTTPError as error:
+        response = error
+    with response:
+        print(response.status, path)
+        if status is None:
+            return response.status
+        assert response.status == status, (path, status, response.status)
+        return json.loads(response.read() or '{}')
+
+def account(name, role):
+    body = dict(name=name, email=name + run + '@example.org', password=uuid4().hex, role=role)
+    call('/auth/register', 201, data=body)
+    call('/auth/register', 409, data=body)
+    token = call('/auth/login', 200, data=body)['token']
+    assert call('/auth/me', 200, token)['user']['role'] == role
+    return token
+
+call('/health', 200)
+call('/courses', 401)
+call('/auth/me', 401, 'invalid')
+call('/auth/register', 400, data=dict(name=' ', email='bad', password='abcdef', role='STUDENT'))
+call('/auth/login', 401, data=dict(email='nobody@example.org', password='invalid'))
+owner = account('owner', 'INSTRUCTOR')
+other = account('other', 'INSTRUCTOR')
+student = account('learner', 'STUDENT')
+course = dict(title='Algorithms', description='Graphs', startDate='2099-01-01T00:00:00Z')
+call('/courses', 403, student, course)
+call('/courses', 400, owner, dict(course, startDate='yesterday'))
+call('/courses', 400, owner, dict(course, title=' '))
+old = call('/courses', 201, owner, dict(course, startDate='2000-01-01T00:00:00Z'))['course']['id']
+call('/enrollments', 400, student, dict(courseId=old))
+cid = call('/courses', 201, owner, course)['course']['id']
+path = '/courses/' + cid
+for token in [other, student]:
+    call(path + '/enrollments', 403, token)
+    call(path, 403, token, method='DELETE')
+    call(path, 403, token, dict(description='No'), 'PATCH')
+call(path, 200, owner, dict(description='Trees'), 'PATCH')
+assert any(c['description']=='Trees' for c in call('/courses', 200, student)['courses'])
+assert len(call('/courses/instructor', 200, owner)['courses']) == 2
+call('/courses/instructor', 403, student)
+call('/enrollments', 403, owner, dict(courseId=cid))
+with ThreadPoolExecutor(2) as pool:
+    results = pool.map(lambda _: call('/enrollments', None, student, dict(courseId=cid)), range(2))
+    assert sorted(results) == [201, 409]
+assert call('/enrollments/my', 200, student)['enrollments'][0]['courseId'] == cid
+assert len(call(path + '/enrollments', 200, owner)['students']) == 1
+call(path, 409, owner, method='DELETE')
+call('/enrollments/' + cid, 200, student, method='DELETE')
+assert not call('/enrollments/my', 200, student)['enrollments']
+call(path, 200, owner, method='DELETE')
+call('/enrollments', 404, student, dict(courseId=cid))
+call('/courses/' + old, 200, owner, method='DELETE')
+print('Enrollment API checks passed')
