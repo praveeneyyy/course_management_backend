@@ -1,0 +1,147 @@
+[
+  {
+    "code": "CW27-01",
+    "question": "Why use a dictionary to count words?",
+    "answer": "Each word becomes a key. For each occurrence, counts[word] = counts.get(word, 0) + 1 updates its total in constant time on average."
+  },
+  {
+    "code": "CW27-02",
+    "question": "What does a left join preserve in Pandas?",
+    "answer": "Every row from the left DataFrame survives. Missing matches produce null values, and multiple matches can repeat a left row."
+  },
+  {
+    "code": "CW27-03",
+    "question": "When would you choose CSS Grid over Flexbox?",
+    "answer": "Use Grid when columns must align across multiple rows, as in a course catalog. Flexbox works well for a single row of controls."
+  },
+  {
+    "code": "CW27-04",
+    "question": "What happens during a DNS lookup?",
+    "answer": "A resolver looks up records for a hostname. An A record gives an IPv4 address, while an AAAA record gives an IPv6 address."
+  },
+  {
+    "code": "CW27-05",
+    "question": "Why split data before fitting a scaler?",
+    "answer": "Fitting on all rows leaks information from the test set. Learn the scaling parameters on training rows and apply those same parameters to test rows."
+  },
+  {
+    "code": "CW27-06",
+    "question": "How does git revert undo a shared commit?",
+    "answer": "It records a new commit that applies the inverse changes. Collaborators can pull it without rewriting their existing history."
+  },
+  {
+    "code": "CW27-07",
+    "question": "What does polymorphism let a Java caller do?",
+    "answer": "Call a method through an interface while the runtime selects the implementation. A List reference can point to an ArrayList or a LinkedList."
+  },
+  {
+    "code": "CW27-08",
+    "question": "How does a window function differ from GROUP BY?",
+    "answer": "A window function keeps each input row. For example, COUNT(*) OVER (PARTITION BY course_id) adds a class size to every enrollment row."
+  },
+  {
+    "code": "CW27-09",
+    "question": "Why check response.ok after fetch resolves?",
+    "answer": "An HTTP 404 or 500 can still resolve the promise. Check the status before treating the response body as successful data."
+  },
+  {
+    "code": "CW27-10",
+    "question": "What happens when a round-robin time slice expires?",
+    "answer": "If the task is still runnable, the scheduler returns it to the ready queue and gives another ready task a turn."
+  },
+  {
+    "code": "CW27-11",
+    "question": "What does the gradient of a loss function tell you?",
+    "answer": "It points in the direction of steepest local increase under the Euclidean norm. A small step in the opposite direction can reduce loss."
+  },
+  {
+    "code": "CW27-12",
+    "question": "What does chmod 640 grant?",
+    "answer": "The owner can read and write, the group can read, and everyone else has no access through those mode bits."
+  },
+  {
+    "code": "CW27-13",
+    "question": "Why might a vector grow slowly on one push_back call?",
+    "answer": "When capacity runs out, it allocates more storage and transfers existing elements. An individual push can cost O(n) even though the amortized cost is O(1)."
+  },
+  {
+    "code": "CW27-14",
+    "question": "How should you interpret a 95% confidence interval?",
+    "answer": "Across repeated samples, about 95% of intervals constructed by the same valid procedure would contain the true parameter."
+  },
+  {
+    "code": "CW27-15",
+    "question": "Why use a stable database ID as a React key?",
+    "answer": "The ID keeps a component tied to the same record when the list is reordered. Index keys can leave local state attached to the wrong row."
+  },
+  {
+    "code": "CW27-16",
+    "question": "Why is sequential array access often fast?",
+    "answer": "A cache line usually holds several adjacent elements. Reading the next element often reuses data the processor already fetched."
+  },
+  {
+    "code": "CW27-17",
+    "question": "Why call optimizer.zero_grad() before a training step?",
+    "answer": "PyTorch accumulates gradients across backward passes. Clearing them prevents previous batches from affecting the next update unless accumulation is intentional."
+  },
+  {
+    "code": "CW27-18",
+    "question": "What survives when a Docker container is removed?",
+    "answer": "A named volume persists until explicitly removed. Data kept only in the container’s writable layer disappears with that container."
+  },
+  {
+    "code": "CW27-19",
+    "question": "When does breadth-first search find a shortest path?",
+    "answer": "In an unweighted graph it explores vertices in order of edge count. The first discovery of a vertex gives a path with the fewest edges."
+  },
+  {
+    "code": "CW27-20",
+    "question": "Why should a standard bar chart usually start at zero?",
+    "answer": "Bar length represents magnitude. Truncating the baseline exaggerates differences between values."
+  },
+  {
+    "code": "CW27-21",
+    "question": "When should a REST endpoint return HTTP 201?",
+    "answer": "After successfully creating a resource. A course creation endpoint can return the new course and a Location header pointing to it."
+  },
+  {
+    "code": "CW27-22",
+    "question": "Why make a retried request idempotent?",
+    "answer": "A timeout may happen after a write succeeds. Repeating an idempotent operation has the same intended effect as doing it once."
+  },
+  {
+    "code": "CW27-23",
+    "question": "What does inverse document frequency downweight?",
+    "answer": "Terms found in many documents. A rarer term often helps distinguish a document more than a common word does."
+  },
+  {
+    "code": "CW27-24",
+    "question": "How does continuous delivery differ from continuous deployment?",
+    "answer": "Continuous delivery keeps validated changes ready for release. Continuous deployment automatically releases passing changes to production."
+  },
+  {
+    "code": "CW27-25",
+    "question": "Which values test an exclusive enrollment deadline?",
+    "answer": "Test just before, exactly at and just after the start instant. Only the first case should allow enrollment."
+  },
+  {
+    "code": "CW27-26",
+    "question": "When should you reference documents instead of embedding them?",
+    "answer": "Prefer references for independently updated records or lists that can grow without bound, such as enrollments for a popular course."
+  },
+  {
+    "code": "CW27-27",
+    "question": "Why give a form field a visible label?",
+    "answer": "A persistent label explains the field after typing starts. Associating it with the input also gives assistive technology an accessible name."
+  },
+  {
+    "code": "CW27-28",
+    "question": "What does recall at k measure in retrieval?",
+    "answer": "The share of all relevant documents found among the top k results. Retrieving three of four relevant documents gives 75% recall."
+  },
+  {
+    "code": "CW27-29",
+    "question": "How does a load balancer use health checks?",
+    "answer": "It checks whether each instance is ready to serve traffic and directs new requests to healthy instances while unhealthy ones recover."
+  }
+]

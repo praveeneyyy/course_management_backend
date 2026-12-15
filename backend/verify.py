@@ -49,8 +49,15 @@ for _ in range(30):
     time.sleep(1)
 assert len(catalog) == len({c['title'] for c in catalog}) == 29
 assert len({c['subject'] for c in catalog}) == 6
+call('/courses/CW27-01/flashcard', 401)
+call('/courses/unknown/flashcard', 404, student)
+questions = set()
 for item in catalog:
     key = item['id']
+    card = call('/courses/' + key + '/flashcard', 200, student)
+    assert card['code'] == key and card['answer'].strip() and card['answer'] != item['description']
+    assert card['question'].endswith('?') and card['question'] not in questions
+    questions.add(card['question'])
     if datetime.fromisoformat(item['startDate'].replace('Z', '+00:00')) <= datetime.now(timezone.utc):
         call('/enrollments', 400, student, dict(courseId=key))
         continue
@@ -66,6 +73,7 @@ old = call('/courses', 201, owner, dict(course, startDate='2000-01-01T00:00:00Z'
 call('/enrollments', 400, student, dict(courseId=old))
 cid = call('/courses', 201, owner, course)['course']['id']
 path = '/courses/' + cid
+assert call(path + '/flashcard', 200, owner)['answer'] == course['description']
 for token in [other, student]:
     call(path + '/enrollments', 403, token)
     call(path, 403, token, method='DELETE')
