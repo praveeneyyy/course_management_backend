@@ -1,5 +1,7 @@
 # Course Enrollment API
 
+[**Open the Vercel app**](https://coursemanagementsystem-opal.vercel.app) · [**Render API**](https://course-management-system-gils.onrender.com) · [Health](https://course-management-system-gils.onrender.com/api/health)
+
 [Frontend](https://github.com/praveeneyyy/course_management_system) · [Health check](https://course-management-system-gils.onrender.com/api/health)
 
 
@@ -33,7 +35,7 @@
 
 ## Run locally
 
-Use Java 17, Maven and MongoDB. Export MONGODB_URI, JWT_SECRET (at least 32 random bytes) and CORS_ORIGIN in your shell. See backend/.env.example for the variable names. Keep credentials out of Git.
+Use Java 17, Maven and MongoDB. Set JWT_SECRET before startup (for example, `export JWT_SECRET=$(openssl rand -hex 32)`). Export MONGODB_URI, JWT_SECRET (at least 32 random bytes) and CORS_ORIGIN in your shell. See backend/.env.example for the variable names. Keep credentials out of Git.
 
 ```sh
 cd backend
