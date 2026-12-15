@@ -38,4 +38,4 @@ jobs:
           pid=$!
           trap 'kill "$pid" || true' EXIT
           curl --retry 30 --retry-delay 2 --retry-connrefused -fsS http://localhost:8080/api/health || { tail -50 server.log; exit 1; }
-          python3 verify.py
+          TEST_MONGO_CONTAINER=${{ job.services.mongo.id }} python3 verify.py

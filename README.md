@@ -11,7 +11,8 @@ Students manage enrollment and instructors manage their own courses and rosters.
 ## User Roles & Permissions
 | Capability | `STUDENT` | `INSTRUCTOR` |
 | :--- | :---: | :---: |
-| Register & Log In | ✅ | ✅ |
+| Public signup | ✅ | ❌ |
+| Sign in | ✅ | ✅ |
 | View Available Courses | ✅ | ✅ |
 | Enroll in Courses (before `startDate`) | ✅ | ❌ |
 | View Own Enrollment Status | ✅ | ❌ |
@@ -21,7 +22,8 @@ Students manage enrollment and instructors manage their own courses and rosters.
 **Deadline** — HTTP 400 at or after the start instant.
 
 ## API Endpoints
-- `POST /api/auth/register` — Register `STUDENT` or `INSTRUCTOR`
+- `POST /api/auth/register` — Create a student account
+- `POST /api/auth/instructors` — Create an instructor as an authenticated admin
 - `POST /api/auth/login` — Authenticate and receive JWT
 - `GET /api/auth/me` — Get authenticated user
 - `GET /api/courses` — List all courses (JWT required)
@@ -59,3 +61,7 @@ The first startup imports 29 course documents from backend/src/main/resources/ca
 ## Study cards
 
 `GET /api/courses/{id}/flashcard` requires a signed-in user. The 29 catalog questions and answers are inserted into `course_flashcards` by course ID. Existing answers survive restarts. A course without an authored card uses its title and current description as a review prompt.
+
+## Instructor access
+
+Public registration creates students only. To set up the first admin, the database owner must verify the intended account holder and change the role of that specific student record in the application’s MongoDB `users` collection to `ADMIN` by its unique ID. Sign out and back in, then use **Add instructor** on the admin dashboard. Share initial credentials privately. Existing instructors can still sign in.

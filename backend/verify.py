@@ -1,5 +1,7 @@
 """Run against a disposable local database only."""
 import json
+import os
+import subprocess
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 from concurrent.futures import ThreadPoolExecutor
@@ -25,9 +27,12 @@ def call(path, status, token='', data=None, method=None):
         return json.loads(response.read() or '{}')
 
 def account(name, role):
-    body = dict(name=name, email=name + run + '@example.org', password=uuid4().hex, role=role)
-    call('/auth/register', 201, data=body)
-    call('/auth/register', 409, data=body)
+    body = dict(name=name, email=name + run + '@example.org', password=uuid4().hex)
+    path, actor = ('/auth/instructors', admin) if role == 'INSTRUCTOR' else ('/auth/register', '')
+    created = call(path, 201, actor, body)
+    assert created['user']['role'] == role
+    assert ('token' in created) == (role == 'STUDENT')
+    call(path, 409, actor, body)
     token = call('/auth/login', 200, data=body)['token']
     assert call('/auth/me', 200, token)['user']['role'] == role
     return token
@@ -56,9 +61,21 @@ call('/courses', 401)
 call('/auth/me', 401, 'invalid')
 call('/auth/register', 400, data=dict(name=' ', email='bad', password='abcdef', role='STUDENT'))
 call('/auth/login', 401, data=dict(email='nobody@example.org', password='invalid'))
+fixture = dict(name='Operator', email=run+'@example.org', password=uuid4().hex)
+for role in ['INSTRUCTOR', 'ADMIN', 'instructor']:
+    call('/auth/register', 400, data=dict(fixture, role=role))
+call('/auth/instructors', 401, data=fixture)
+assert call('/auth/register', 201, data=dict(fixture, role='STUDENT'))['user']['role'] == 'STUDENT'
+assert os.environ['MONGODB_URI'] == 'mongodb://localhost:27017/course_ci'
+subprocess.run(['docker', 'exec', os.environ['TEST_MONGO_CONTAINER'], 'mongosh', '--quiet',
+                'course_ci', '--eval', 'db.users.updateOne({email:' + json.dumps(fixture['email']) +
+                '}, {$set:{role:"ADMIN"}})'], check=True)
+admin = call('/auth/login', 200, data=fixture)['token']
 owner = account('owner', 'INSTRUCTOR')
 other = account('other', 'INSTRUCTOR')
 student = account('learner', 'STUDENT')
+for actor in [student, owner]:
+    call('/auth/instructors', 403, actor, fixture)
 from datetime import datetime, timezone
 import time
 for _ in range(30):

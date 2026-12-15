@@ -29,13 +29,28 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody Map<String, String> body) {
+        if (body.containsKey("role") && !"STUDENT".equalsIgnoreCase(body.get("role"))) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Only students can register publicly."));
+        }
+        return createAccount(body, Role.STUDENT);
+    }
+
+    @PostMapping("/instructors")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> addInstructor(@RequestBody Map<String, String> body, Authentication auth) {
+        if (userRepository.findById(auth.getName()).filter(user -> user.getRole() == Role.ADMIN).isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "Admin access required."));
+        }
+        return createAccount(body, Role.INSTRUCTOR);
+    }
+
+    private ResponseEntity<?> createAccount(Map<String, String> body, Role role) {
         String name = body.get("name");
         String email = body.get("email");
         String password = body.get("password");
-        String roleStr = body.get("role");
 
-        if (name == null || email == null || password == null || roleStr == null) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Name, email, password, and role are required."));
+        if (name == null || email == null || password == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Name, email, and password are required."));
         }
         if (name.isBlank() || name.trim().length() > 100 || email.length() > 254
                 || !email.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
@@ -48,13 +63,6 @@ public class AuthController {
             return ResponseEntity.badRequest().body(Map.of("error", "Password must be at least 6 characters."));
         }
 
-        Role role;
-        try {
-            role = Role.valueOf(roleStr.toUpperCase(java.util.Locale.ROOT));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Role must be STUDENT or INSTRUCTOR."));
-        }
-
         String normalizedEmail = email.trim().toLowerCase(java.util.Locale.ROOT);
         if (userRepository.existsByEmail(normalizedEmail)) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", "Email is already registered."));
@@ -62,6 +70,10 @@ public class AuthController {
 
         User user = new User(name.trim(), normalizedEmail, passwordEncoder.encode(password), role);
         user = userRepository.save(user);
+        if (role == Role.INSTRUCTOR) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("user", Map.of(
+                    "id", user.getId(), "name", user.getName(), "email", user.getEmail(), "role", role.name())));
+        }
 
         String token = jwtService.generateToken(user.getId(), user.getEmail(), user.getName(), user.getRole().name());
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
