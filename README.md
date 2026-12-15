@@ -47,3 +47,7 @@ Check http://localhost:8080/api/health. Import the collection and environment fr
 ## Render
 
 Use main with root directory `backend`, build command `bash render-build.sh` and start command `.jdk/bin/java -Xmx256m -XX:ActiveProcessorCount=2 -jar target/course-enrollment-backend-1.0.0.jar`. Set the production database, JWT secret and frontend origin in Render.
+
+## Course updates
+
+`PATCH /api/courses/{id}` accepts `{"description":"Updated details"}` from the owning instructor. Courses with enrollments cannot be removed. Enrollment and withdrawal close at the UTC start instant. The in-process lock assumes a single API instance.
