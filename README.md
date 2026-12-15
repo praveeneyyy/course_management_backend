@@ -51,3 +51,7 @@ Use main with root directory `backend`, build command `bash render-build.sh` and
 ## Course updates
 
 `PATCH /api/courses/{id}` accepts `{"description":"Updated details"}` from the owning instructor. Courses with enrollments cannot be removed. Enrollment and withdrawal close at the UTC start instant. The in-process lock assumes a single API instance.
+
+## Spring 2027 catalog
+
+The first startup imports 29 course documents from backend/src/main/resources/catalog-2027.json. Stable CW27 identifiers and a catalog_imports marker allow safe restarts. Set CATALOG_IMPORT_ENABLED=false before startup to skip the import. The API reads MongoDB for both instructor-created and imported courses. Imported courses belong to subject teams, not individual login accounts. They start every two days at 10:00 IST from January 18 to March 15, 2027. Deadlines are fixed.

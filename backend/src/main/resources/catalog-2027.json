@@ -1,0 +1,205 @@
+[
+  {
+    "code": "CW27-01",
+    "subject": "Programming",
+    "title": "Python for Problem Solving",
+    "description": "Turn raw text files into a searchable contact directory using functions, lists and dictionaries.",
+    "start": "2027-01-18T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-02",
+    "subject": "Data Science",
+    "title": "Data Analysis with Pandas",
+    "description": "Clean a messy sales dataset, join tables and produce a reproducible monthly report.",
+    "start": "2027-01-20T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-03",
+    "subject": "Web Development",
+    "title": "Modern HTML and CSS",
+    "description": "Build a responsive course landing page with semantic HTML, grid layouts and accessible forms.",
+    "start": "2027-01-22T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-04",
+    "subject": "Computer Systems",
+    "title": "Computer Networks",
+    "description": "Trace a request from DNS to HTTP and interpret packet captures from a local lab.",
+    "start": "2027-01-24T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-05",
+    "subject": "AI & ML",
+    "title": "Machine Learning Foundations",
+    "description": "Train a baseline classifier and evaluate how well it generalizes to unseen data.",
+    "start": "2027-01-26T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-06",
+    "subject": "Cloud & DevOps",
+    "title": "Git and GitHub Workflows",
+    "description": "Plan a release using branches, pull requests, code review and conflict resolution.",
+    "start": "2027-01-28T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-07",
+    "subject": "Programming",
+    "title": "Java and Object-Oriented Design",
+    "description": "Model a library system with interfaces, collections, exceptions and unit tests.",
+    "start": "2027-01-30T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-08",
+    "subject": "Data Science",
+    "title": "SQL and Database Design",
+    "description": "Design a normalized enrollment database and query it with joins and window functions.",
+    "start": "2027-02-01T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-09",
+    "subject": "Web Development",
+    "title": "JavaScript Essentials",
+    "description": "Build an interactive search interface with DOM events, promises and asynchronous requests.",
+    "start": "2027-02-03T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-10",
+    "subject": "Computer Systems",
+    "title": "Operating Systems",
+    "description": "Compare scheduling algorithms and simulate process queues and memory allocation.",
+    "start": "2027-02-05T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-11",
+    "subject": "AI & ML",
+    "title": "Mathematics for AI",
+    "description": "Use vectors, matrix operations and gradients to explain how a linear model learns.",
+    "start": "2027-02-07T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-12",
+    "subject": "Cloud & DevOps",
+    "title": "Linux for Developers",
+    "description": "Manage files, processes, permissions and logs while deploying a small local service.",
+    "start": "2027-02-09T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-13",
+    "subject": "Programming",
+    "title": "Data Structures in C++",
+    "description": "Implement linked lists, heaps and hash tables and compare their runtime costs.",
+    "start": "2027-02-11T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-14",
+    "subject": "Data Science",
+    "title": "Applied Statistics",
+    "description": "Use confidence intervals and hypothesis tests to interpret a controlled experiment.",
+    "start": "2027-02-13T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-15",
+    "subject": "Web Development",
+    "title": "React and TypeScript",
+    "description": "Create a typed dashboard with reusable components, controlled forms and routing.",
+    "start": "2027-02-15T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-16",
+    "subject": "Computer Systems",
+    "title": "Computer Architecture",
+    "description": "Follow instructions through a processor and measure how cache locality changes performance.",
+    "start": "2027-02-17T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-17",
+    "subject": "AI & ML",
+    "title": "Neural Networks with PyTorch",
+    "description": "Build and train an image classifier, inspect its errors and save model checkpoints.",
+    "start": "2027-02-19T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-18",
+    "subject": "Cloud & DevOps",
+    "title": "Docker and Containers",
+    "description": "Package a web service and database with Docker Compose and persistent volumes.",
+    "start": "2027-02-21T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-19",
+    "subject": "Programming",
+    "title": "Algorithm Design",
+    "description": "Solve scheduling and routing problems with greedy methods, dynamic programming and graphs.",
+    "start": "2027-02-23T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-20",
+    "subject": "Data Science",
+    "title": "Data Visualization",
+    "description": "Design an interactive report using chart selection, visual hierarchy and accessible color.",
+    "start": "2027-02-25T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-21",
+    "subject": "Web Development",
+    "title": "Spring Boot REST APIs",
+    "description": "Build a Java API with request validation, persistence and integration tests.",
+    "start": "2027-02-27T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-22",
+    "subject": "Computer Systems",
+    "title": "Distributed Systems",
+    "description": "Explore replication, consistency and failure recovery with a small distributed queue.",
+    "start": "2027-03-01T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-23",
+    "subject": "AI & ML",
+    "title": "Natural Language Processing",
+    "description": "Prepare a text corpus, compare embeddings and evaluate a document classifier.",
+    "start": "2027-03-03T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-24",
+    "subject": "Cloud & DevOps",
+    "title": "Continuous Delivery",
+    "description": "Create a pipeline that builds, tests and promotes an application across environments.",
+    "start": "2027-03-05T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-25",
+    "subject": "Programming",
+    "title": "Software Testing",
+    "description": "Design boundary cases, write automated regression tests and measure test coverage.",
+    "start": "2027-03-07T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-26",
+    "subject": "Data Science",
+    "title": "MongoDB Data Modeling",
+    "description": "Compare embedded and referenced documents, then build a reporting aggregation.",
+    "start": "2027-03-09T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-27",
+    "subject": "Web Development",
+    "title": "Accessible Interface Design",
+    "description": "Prototype a keyboard-friendly product flow and evaluate focus, contrast and form errors.",
+    "start": "2027-03-11T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-28",
+    "subject": "AI & ML",
+    "title": "Retrieval-Augmented Generation",
+    "description": "Index a collection of documents and measure retrieval quality and citation accuracy.",
+    "start": "2027-03-13T04:30:00.000Z"
+  },
+  {
+    "code": "CW27-29",
+    "subject": "Cloud & DevOps",
+    "title": "Cloud Architecture",
+    "description": "Plan a resilient service using load balancing, managed storage and budget controls.",
+    "start": "2027-03-15T04:30:00.000Z"
+  }
+]

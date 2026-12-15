@@ -40,6 +40,24 @@ call('/auth/login', 401, data=dict(email='nobody@example.org', password='invalid
 owner = account('owner', 'INSTRUCTOR')
 other = account('other', 'INSTRUCTOR')
 student = account('learner', 'STUDENT')
+from datetime import datetime, timezone
+import time
+for _ in range(30):
+    catalog = [c for c in call('/courses', 200, student)['courses'] if c['id'].startswith('CW27-')]
+    if len(catalog) == 29:
+        break
+    time.sleep(1)
+assert len(catalog) == len({c['title'] for c in catalog}) == 29
+assert len({c['subject'] for c in catalog}) == 6
+for item in catalog:
+    key = item['id']
+    if datetime.fromisoformat(item['startDate'].replace('Z', '+00:00')) <= datetime.now(timezone.utc):
+        call('/enrollments', 400, student, dict(courseId=key))
+        continue
+    call('/enrollments', 201, student, dict(courseId=key))
+    assert any(c['id']==key and c['enrolledCount']==1 for c in call('/courses', 200, student)['courses'])
+    call('/enrollments/' + key, 200, student, method='DELETE')
+print('Verified all 29 catalog courses')
 course = dict(title='Algorithms', description='Graphs', startDate='2099-01-01T00:00:00Z')
 call('/courses', 403, student, course)
 call('/courses', 400, owner, dict(course, startDate='yesterday'))
