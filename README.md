@@ -24,6 +24,7 @@ Students manage enrollment and instructors manage their own courses and rosters.
 **Admin provisioning:** `POST /api/auth/instructors` requires an ADMIN token; the public register route does not grant elevated roles.
 
 ## API Endpoints
+- `GET /`, `GET /api`, `GET /api/`, `GET /api/health` — Public service status; these do not verify a MongoDB query
 - `POST /api/auth/register` — Create a student account
 - `POST /api/auth/instructors` — Create an instructor as an authenticated admin
 - `POST /api/auth/login` — Authenticate and receive JWT
@@ -31,6 +32,8 @@ Students manage enrollment and instructors manage their own courses and rosters.
 - `GET /api/courses` — List all courses (JWT required)
 - `GET /api/courses/instructor` — List instructor's courses (`INSTRUCTOR`)
 - `POST /api/courses` — Create course with `startDate` (`INSTRUCTOR`)
+- `PATCH /api/courses/:id` — Update a course (`INSTRUCTOR`, owner only)
+- `GET /api/courses/:id/flashcard` — Get the course flashcard (JWT required)
 - `GET /api/courses/:id/enrollments` — View enrolled students (`INSTRUCTOR`)
 - `DELETE /api/courses/:id` — Delete course (`INSTRUCTOR`)
 - `POST /api/enrollments` — Enroll in course (`STUDENT`)
@@ -47,6 +50,12 @@ mvn spring-boot:run
 ```
 
 Check http://localhost:8080/api/health. Import the collection and environment from qa into Postman for local testing.
+
+### Role-aware evaluator walkthrough
+
+Run against a disposable database, not the deployed student catalog. Seed an ADMIN fixture directly in that test database, then log in as ADMIN and use its bearer token on `POST /api/auth/instructors`. Log in separately as the provisioned INSTRUCTOR; use that token to create a future course, list instructor courses, and read that course's roster. Register and sign in as a STUDENT; use the student token to enroll and view or cancel its own enrollment before the course starts. Refresh the owner's roster to verify enrollment. Run `backend/verify.py` through the API verification workflow for the automated version, including negative checks.
+
+ADMIN is a provisioning role, not a substitute for INSTRUCTOR or STUDENT during endpoint checks. A signed-in account with the wrong role gets HTTP 403, as does an instructor attempting to edit or read another instructor's roster. The API documents routes here and ships a Postman collection; it does not expose Swagger UI in production.
 
 ## Render
 
