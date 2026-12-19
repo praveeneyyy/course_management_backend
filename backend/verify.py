@@ -102,7 +102,9 @@ for item in catalog:
     call('/enrollments/' + key, 200, student, method='DELETE')
 print('Verified all 29 catalog courses')
 course = dict(title='Algorithms', description='Graphs', startDate='2099-01-01T00:00:00Z')
-call('/courses', 403, student, course)
+for actor in (student, admin):
+    call('/courses', 403, actor, course)
+    call('/courses/instructor', 403, actor)
 call('/courses', 400, owner, dict(course, startDate='yesterday'))
 call('/courses', 400, owner, dict(course, title=' '))
 old = call('/courses', 201, owner, dict(course, startDate='2000-01-01T00:00:00Z'))['course']['id']
@@ -110,15 +112,15 @@ call('/enrollments', 400, student, dict(courseId=old))
 cid = call('/courses', 201, owner, course)['course']['id']
 path = '/courses/' + cid
 assert call(path + '/flashcard', 200, owner)['answer'] == course['description']
-for token in [other, student]:
+for token in [other, student, admin]:
     call(path + '/enrollments', 403, token)
     call(path, 403, token, method='DELETE')
     call(path, 403, token, dict(description='No'), 'PATCH')
 call(path, 200, owner, dict(description='Trees'), 'PATCH')
 assert any(c['description']=='Trees' for c in call('/courses', 200, student)['courses'])
 assert len(call('/courses/instructor', 200, owner)['courses']) == 2
-call('/courses/instructor', 403, student)
-call('/enrollments', 403, owner, dict(courseId=cid))
+for actor in (owner, admin):
+    call('/enrollments', 403, actor, dict(courseId=cid))
 with ThreadPoolExecutor(2) as pool:
     results = pool.map(lambda _: call('/enrollments', None, student, dict(courseId=cid)), range(2))
     assert sorted(results) == [201, 409]
